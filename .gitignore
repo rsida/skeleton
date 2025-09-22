@@ -1,0 +1,5 @@
+.env.local
+
+var/cache/*
+var/certs/*
+var/log/*

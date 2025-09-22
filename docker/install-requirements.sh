@@ -50,15 +50,31 @@ else
   echo "⚠️ Please, logout and login back to refresh system, then rerun this command."
 fi
 
-# Configure le dossier .docker seulement si présent
+# Configure .docker folder if exists
 if [ -d "$HOME/.docker" ]; then
   sudo chown "$USER":"$USER" "$HOME/.docker" -R
   sudo chmod g+rwx "$HOME/.docker" -R
 fi
 
-# Active les services (ignore si déjà activés)
+# Enable services
 sudo systemctl enable docker.service || echo "ℹ️ docker.service already enabled."
 sudo systemctl enable containerd.service || echo "ℹ️ containerd.service already enabled."
+
+echo "🔒 [7] Generate local SSL certificates with mkcert..."
+if ! command -v mkcert >/dev/null 2>&1; then
+  echo "📦 Installing mkcert..."
+  sudo apt install -y mkcert libnss3-tools
+  mkcert -install
+fi
+
+mkdir -p ./var/certs
+if [ ! -f ./var/certs/pokegrill.local.pem ]; then
+  mkcert -key-file ./var/certs/pokegrill.local-key.pem -cert-file ./var/certs/pokegrill.local.pem pokegrill.local
+  echo "✅ Certificates generated for pokegrill.local"
+else
+  echo "✅ Certificates already exist, skipping generation"
+fi
+
 
 echo "✅ Installation and configuration done."
 echo "ℹ️ If it's the first time, please logout and login back to finish Docker configuration."
